@@ -76,7 +76,8 @@ python scripts/verify_log.py logs/lps_cuda_progress_clean.log
 - **Different-Modulus Cross-Check:** Re-ran `[2.4222e+36, 2.4272e+36]` with `v5_192` using `M = 1489` instead of `1499`. It returned the exact same pair count (`140,334,891,820`) as the original `v5` (`M = 1499`) run.
 - **Independent Verification & Log Precision:** Band endpoints in `lps_cuda_progress_clean.log` are formatted to 4 decimal places (`%.4e`) for readability, while `v5_192` advances `current_start = next_end` internally in full 64-bit `double` precision with zero gaps.
   - On **exact-bound bands** (e.g., `[2.4222e+36, 2.4272e+36]`), `pairs=` can be checked to the exact single pair (`140,334,891,820`) via an independent CPU count or a different prime modulus (`M = 1489`).
-  - On **auto-scaled bands** (`[5.1447e+37, 3.4029e+38]`), recounting directly from the rounded `%.4e` text introduces ±1–2% endpoint quantization noise (both positive and negative), while re-running `v5_192` from `5.1447e+37` with `step_size = 0` deterministically reproduces every band's exact `pairs=` and `chk=` checksum. Globally, the logged total (`1,096.83T`) matches the exact analytical integral (`1,095.14T`) with the expected `+0.154%` margin from per-band `±10` safety padding and 2 overlapping bands.
+  - On **auto-scaled bands** (`[5.1447e+37, 3.4029e+38]`), recounting directly from the rounded `%.4e` text introduces ±1–2% endpoint quantization noise (both positive and negative), while re-running `v5_192` from `5.1447e+37` with `step_size = 0` deterministically reproduces every band's exact `pairs=` and `chk=` checksum.
+  - Globally, the logged total (`1,096.83T`) matches the exact analytical integral (`1,095.14T`) with the expected `+0.154%` margin from per-band `±10` safety padding and 2 overlapping bands.
 
 ### Solver Provenance (Reproducing Checksums)
 
