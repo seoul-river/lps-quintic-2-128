@@ -4,7 +4,7 @@ This repo contains an exhaustive CUDA search for nontrivial positive integer sol
 
 $$a^5 + b^5 = c^5 + d^5, \qquad \{a, b\} \neq \{c, d\}$$
 
-No solutions were found for $2^{120} \approx 1.329 \times 10^{36} \le a^5 + b^5 \le 2^{128} \approx 3.4028 \times 10^{38}$ (OEIS [A046881](https://oeis.org/A046881)), pushing the previous $2^{120}$ lower bound by **$256\times$**.
+No solutions were found for $2^{120} \approx 1.329 \times 10^{36} \le a^5 + b^5 \le 2^{128} \approx 3.4028 \times 10^{38}$ (OEIS [A046881](https://oeis.org/A046881)), pushing the previous largest documented $2^{120}$ lower bound by **$256\times$**.
 
 I also included a Lean 4 formalization that connects this $2^{128}$ search bound to explicit constants in the truncated 4-term Vojta conjecture.
 
