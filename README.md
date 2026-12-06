@@ -74,6 +74,7 @@ python scripts/verify_log.py logs/lps_cuda_progress_clean.log
 - **Zero Gaps:** `verify_log.py` confirms continuous coverage from $2^{120}$ past $2^{128}$ (`1.3292e+36` to `3.4029e+38`), with exact pair counts and XOR checksums for every band.
 - **Self-Test:** To make sure the detection pipeline actually works end-to-end, I ran a test build on `[1.3292e+36, 1.3302e+36]` that forced a match on the first real 64-bit hash collision reaching the CPU. It triggered the console alert and wrote to `lps_counterexample.txt` as expected.
 - **Different-Modulus Cross-Check:** Re-ran `[2.4222e+36, 2.4272e+36]` with `v5_192` using `M = 1489` instead of `1499`. It returned the exact same pair count (`140,334,891,820`) as the original `v5` (`M = 1499`) run.
+- **Log Bound Precision:** Band endpoints in `lps_cuda_progress_clean.log` are printed to 4 decimal places (`%.4e`) for readability, while `v5_192` advances `current_start = next_end` internally in full 64-bit `double` precision with zero gaps. Because auto-scaled bands have non-round widths, recounting pairs directly from the rounded log text can differ by ~1–2%, whereas exact fixed-step bands (such as `[2.4222e+36, 2.4272e+36]`) match an independent CPU count to the exact pair (`140,334,891,820`).
 
 ### Solver Provenance (Reproducing Checksums)
 
