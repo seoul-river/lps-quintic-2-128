@@ -131,8 +131,7 @@ It checks the algebra showing that **if**:
 
 **then** $a^5 + b^5 = c^5 + d^5$ has **no nontrivial positive integer solutions**.
 
-> **Note:** `ExhaustiveSearchCleared` is passed in as an external hypothesis—Lean checks the reduction from explicit Vojta constants to the $2^{128}$ bound, not the CUDA code or GPU execution itself.
-
+> **Note:** `ExhaustiveSearchCleared` is passed in as an external hypothesis
 ### Build Locally
 ```bash
 cd lean
