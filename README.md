@@ -17,7 +17,7 @@ I also included a Lean 4 formalization that connects this $2^{128}$ search bound
 | **Range Checked** | $[2^{120},\; 2^{128}]$ (continuing from the prior $2^{120}$ bound) |
 | **New Lower Bound** | $a(5) > 2^{128} = 340{,}282{,}366{,}920{,}938{,}463{,}463{,}374{,}607{,}431{,}768{,}211{,}456$ |
 | **Hardware** | NVIDIA RTX 5070 (12 GB) *(early bands ran on a GTX 1650)* |
-| **Speed** | **8.9B – 10.8B** pairs/sec (`v5_192` on RTX 5070) |
+| **Speed** | **8.38B** pairs/sec avg on `v5_192` (peak **8.97B/s**), **5.73B/s** avg on `v5` (peak **10.80B/s**), **4.80B/s** overall |
 | **Total Pairs Checked** | **1,096.83 trillion** (`1,096,825,681,630,265`) |
 | **Total GPU Time** | **63.50 hours** |
 | **Counterexamples Found** | **0** |
