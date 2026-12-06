@@ -60,24 +60,52 @@ Full GPU radix sorting hits a memory-bandwidth wall pretty quickly at this scale
 
 ## Running & Verifying
 
-### Build and Run
-```bash
-nvcc -O3 -arch=native -std=c++17 src/lps_cuda_v5_192.cu -o lps_cuda_v5_192
-./lps_cuda_v5_192 1.3292279957849159e36 1499 0 3.4028236692093847e38
-```
-
-### Audit the Log
+### 1. Audit the Search Log (`scripts/verify_log.py`)
+Checks contiguous gap-free coverage from $2^{120}$ past $2^{128}$, sums pair counts and GPU time, and compares the logged total against the exact analytical integral $\frac{\Gamma(6/5)^2}{2\,\Gamma(7/5)}(S_1^{2/5} - S_0^{2/5})$:
 ```bash
 python scripts/verify_log.py logs/lps_cuda_progress_clean.log
 ```
 
-- **Zero Gaps:** `verify_log.py` confirms continuous coverage from $2^{120}$ past $2^{128}$ (`1.3292e+36` to `3.4029e+38`), with exact pair counts and XOR checksums for every band.
+### 2. Clean / Sort Raw Logs (`scripts/clean_log.py`)
+Sorts bands by start bound, removes exact duplicates (keeping the newer solver version), and tags untagged legacy GTX 1650 lines. Writes to a new file without modifying the input:
+```bash
+python scripts/clean_log.py <raw_log_path> <output_clean_log_path>
+# Example:
+python scripts/clean_log.py lps_cuda_progress.log logs/lps_cuda_progress_clean.log
+```
+
+### 3. Build and Run the CUDA Solver (`src/lps_cuda_v5_192.cu`)
+```bash
+nvcc -O3 -arch=native -std=c++17 src/lps_cuda_v5_192.cu -o lps_cuda_v5_192
+```
+
+**CLI usage:**
+```bash
+./lps_cuda_v5_192 <S_start> <M> <step_size> <S_end>
+```
+- `S_start`, `S_end`: Sum range $[S_{\min}, S_{\max}]$ (scientific notation supported).
+- `M`: Prime modulus with $5 \nmid (M - 1)$ (e.g., `1499` or `1489`).
+- `step_size`: Fixed band width, or `0` to auto-scale each band to ~150B pairs.
+
+**Quick single-band spot-check (~13s on RTX 5070, different modulus `M = 1489`):**
+```bash
+./lps_cuda_v5_192 2.4222e36 1489 5.0e33 2.4272e36
+```
+
+**Full sweep ($2^{120} \to 2^{128}$):**
+```bash
+./lps_cuda_v5_192 1.3292279957849159e36 1499 0 3.4028236692093847e38
+```
+
+*(Note: `src/legacy/lps_cuda_v5.cu` and `src/legacy/lps_cuda_v1.cu` compile with the same `nvcc` command; `v5` takes the same `<S_start> <M> <step_size> <S_end>` arguments for reproducing early RTX 5070 checksums.)*
+
+### Verification Summary
+- **Zero Gaps & Global Integral Check:** `verify_log.py` confirms continuous coverage from `1.3292e+36` to `3.4029e+38` with zero gaps. The logged total (`1,096.83T`) matches the exact analytical integral (`1,095.14T`) with the expected `+0.154%` margin from per-band `±10` safety padding and 2 overlapping bands.
 - **Self-Test:** To make sure the detection pipeline actually works end-to-end, I ran a test build on `[1.3292e+36, 1.3302e+36]` that forced a match on the first real 64-bit hash collision reaching the CPU. It triggered the console alert and wrote to `lps_counterexample.txt` as expected.
 - **Different-Modulus Cross-Check:** Re-ran `[2.4222e+36, 2.4272e+36]` with `v5_192` using `M = 1489` instead of `1499`. It returned the exact same pair count (`140,334,891,820`) as the original `v5` (`M = 1499`) run.
 - **Independent Verification & Log Precision:** Band endpoints in `lps_cuda_progress_clean.log` are formatted to 4 decimal places (`%.4e`) for readability, while `v5_192` advances `current_start = next_end` internally in full 64-bit `double` precision with zero gaps.
-  - On **exact-bound bands** (e.g., `[2.4222e+36, 2.4272e+36]`), `pairs=` can be checked to the exact single pair (`140,334,891,820`) via an independent CPU count or a different prime modulus (`M = 1489`).
+  - On **exact-bound bands** (e.g., `[2.4222e+36, 2.4272e+36]`), `pairs=` can be checked to the exact single pair via an independent CPU count or a different prime modulus (`M = 1489`).
   - On **auto-scaled bands** (`[5.1447e+37, 3.4029e+38]`), recounting directly from the rounded `%.4e` text introduces ±1–2% endpoint quantization noise (both positive and negative), while re-running `v5_192` from `5.1447e+37` with `step_size = 0` deterministically reproduces every band's exact `pairs=` and `chk=` checksum.
-  - Globally, the logged total (`1,096.83T`) matches the exact analytical integral (`1,095.14T`) with the expected `+0.154%` margin from per-band `±10` safety padding and 2 overlapping bands.
 
 ### Solver Provenance (Reproducing Checksums)
 
@@ -117,6 +145,7 @@ Compiles cleanly with only standard axioms:
 ```
 
 ---
+
 ## Acknowledgments
 
 AI tools (Gemini) were used to assist with CUDA optimization, Lean 4 formalization, and documentation. All computations, self-tests, cross-checks, and Lean builds were run and independently verified by the author.
